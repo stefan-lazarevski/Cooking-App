@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../models/category.dart';
 import '../services/api_service.dart';
+import '../services/firebase_messaging_service.dart';
 import '../widgets/category_card.dart';
 import 'category_meals.dart';
-import '../models/meal.dart';
 import 'meal_details.dart';
+import 'favorites_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   static const routeName = '/categories';
@@ -36,6 +37,36 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       appBar: AppBar(
         title: Text('Recipe Categories'),
         actions: [
+          IconButton(
+            icon: Icon(Icons.info),
+            onPressed: () async {
+              final token = await FirebaseMessagingService.getToken();
+              showDialog(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text('FCM Token'),
+                  content: SelectableText(
+                    token ?? 'No token available',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text('Close'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            tooltip: 'Show FCM Token',
+          ),
+          IconButton(
+            icon: Icon(Icons.favorite),
+            onPressed: () {
+              Navigator.of(context).pushNamed(FavoritesScreen.routeName);
+            },
+            tooltip: 'Favorites',
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12.0),
             child: OutlinedButton.icon(
